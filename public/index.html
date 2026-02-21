@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Claude Code">
+  <meta name="theme-color" content="#0b0c18">
+  <title>Claude Code Web</title>
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- xterm.js CSS -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xterm/xterm@5.5.0/css/xterm.css">
+  <link rel="stylesheet" href="style.css">
+
+  <!-- ESM import map -->
+  <script type="importmap">
+  {
+    "imports": {
+      "@xterm/xterm":           "https://cdn.jsdelivr.net/npm/@xterm/xterm@5.5.0/+esm",
+      "@xterm/addon-fit":       "https://cdn.jsdelivr.net/npm/@xterm/addon-fit@0.10.0/+esm",
+      "@xterm/addon-web-links": "https://cdn.jsdelivr.net/npm/@xterm/addon-web-links@0.11.0/+esm",
+      "@xterm/addon-search":    "https://cdn.jsdelivr.net/npm/@xterm/addon-search@0.15.0/+esm"
+    }
+  }
+  </script>
+</head>
+<body>
+<div id="app">
+
+  <!-- ══════════════ GRADIENT TOP ACCENT ══════════════ -->
+  <div id="top-accent"></div>
+
+  <!-- ══════════════ HEADER ══════════════ -->
+  <header id="header">
+    <div class="header-left">
+      <button class="icon-btn" id="btn-sidebar" title="Toggle sidebar">
+        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="18" rx="1"/><rect x="13" y="3" width="8" height="18" rx="1"/></svg>
+      </button>
+
+      <div class="logo">
+        <div class="logo-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16">
+            <polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/>
+          </svg>
+        </div>
+        <span class="logo-text">Claude Code</span>
+        <span class="logo-badge">WEB</span>
+      </div>
+
+      <div id="conn-badge" class="badge badge-warn">
+        <span class="badge-dot"></span>
+        <span class="badge-label">Connecting</span>
+      </div>
+    </div>
+
+    <div class="header-right">
+      <button class="icon-btn" id="btn-new-session" title="New terminal (Ctrl+Shift+T)">
+        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+      </button>
+      <button class="icon-btn" id="btn-search-toggle" title="Search (Ctrl+Shift+F)">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      </button>
+      <div class="header-sep"></div>
+      <button class="icon-btn" id="btn-theme" title="Toggle theme">
+        <svg id="icon-moon" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        <svg id="icon-sun"  viewBox="0 0 24 24" style="display:none"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+      </button>
+      <button class="icon-btn" id="btn-settings" title="Settings">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      </button>
+      <button class="icon-btn" id="btn-fullscreen" title="Fullscreen">
+        <svg viewBox="0 0 24 24"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- ══════════════ SEARCH BAR ══════════════ -->
+  <div id="search-bar" class="hidden">
+    <svg viewBox="0 0 24 24" class="search-icon"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+    <input type="text" id="search-input" placeholder="Search in terminal…" autocomplete="off" spellcheck="false">
+    <div class="search-controls">
+      <span id="search-count">—</span>
+      <button id="btn-search-prev" title="Previous (Shift+Enter)">↑</button>
+      <button id="btn-search-next" title="Next (Enter)">↓</button>
+      <button id="btn-search-close" title="Close (Esc)">✕</button>
+    </div>
+  </div>
+
+  <!-- ══════════════ MAIN ══════════════ -->
+  <div id="main">
+    <div id="sidebar-overlay"></div>
+
+    <!-- ────── SIDEBAR ────── -->
+    <aside id="sidebar">
+      <div class="sb-tabs">
+        <button class="sb-tab active" data-panel="files">
+          <svg viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+          <span>Files</span>
+        </button>
+        <button class="sb-tab" data-panel="sessions">
+          <svg viewBox="0 0 24 24"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+          <span>Sessions</span>
+        </button>
+        <button class="sb-tab" data-panel="info">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          <span>Info</span>
+        </button>
+      </div>
+
+      <!-- FILES -->
+      <div class="sb-panel active" id="panel-files">
+        <div class="file-toolbar">
+          <span id="file-path-label" class="file-path" title="">~</span>
+          <div class="file-toolbar-btns">
+            <button class="sm-btn" id="btn-file-home"    title="Home directory">⌂</button>
+            <button class="sm-btn" id="btn-file-up"      title="Parent directory">↑</button>
+            <button class="sm-btn" id="btn-file-hidden"  title="Toggle hidden files">.</button>
+            <button class="sm-btn" id="btn-file-refresh" title="Refresh">↻</button>
+          </div>
+        </div>
+        <div id="file-tree" class="file-tree"></div>
+      </div>
+
+      <!-- SESSIONS -->
+      <div class="sb-panel" id="panel-sessions">
+        <div id="sessions-list" class="sessions-list"></div>
+        <button class="full-btn" id="btn-new-session-sb">
+          <svg viewBox="0 0 24 24" width="14" height="14"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          New Session
+        </button>
+      </div>
+
+      <!-- INFO -->
+      <div class="sb-panel" id="panel-info">
+        <div id="system-info" class="system-info">
+          <div class="info-loading">Loading…</div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ────── WORKSPACE ────── -->
+    <div id="workspace">
+
+      <!-- TAB BAR -->
+      <div id="tab-bar">
+        <div id="tabs"></div>
+        <button class="tab-add" id="btn-new-tab" title="New tab">
+          <svg viewBox="0 0 24 24" width="14" height="14"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        </button>
+      </div>
+
+      <!-- TERMINALS -->
+      <div id="terminals"></div>
+
+      <!-- STATUS BAR -->
+      <div id="status-bar">
+        <div class="sbar-item" id="sbar-shell">
+          <svg viewBox="0 0 24 24"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+          <span id="sb-shell-val">zsh</span>
+        </div>
+        <div class="sbar-item" id="sbar-cwd">
+          <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+          <span id="sb-cwd-val">~</span>
+        </div>
+        <div class="sbar-spacer"></div>
+        <div class="sbar-item" id="sbar-sessions">
+          <svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+          <span id="sb-sess-val">0 sessions</span>
+        </div>
+        <div class="sbar-item sbar-version">v1.0</div>
+      </div>
+
+      <!-- QUICK ACTIONS -->
+      <div id="quick-actions">
+        <div id="qa-rows">
+          <!-- Ctrl row -->
+          <div class="qa-row">
+            <span class="qa-label">ctrl</span>
+            <button class="qk" data-ctrl="c"  title="Ctrl+C — Interrupt">^C</button>
+            <button class="qk" data-ctrl="d"  title="Ctrl+D — EOF">^D</button>
+            <button class="qk" data-ctrl="z"  title="Ctrl+Z — Suspend">^Z</button>
+            <button class="qk" data-ctrl="l"  title="Ctrl+L — Clear">^L</button>
+            <button class="qk" data-ctrl="a"  title="Ctrl+A — Line start">^A</button>
+            <button class="qk" data-ctrl="e"  title="Ctrl+E — Line end">^E</button>
+            <button class="qk" data-ctrl="r"  title="Ctrl+R — History search">^R</button>
+            <button class="qk" data-ctrl="u"  title="Ctrl+U — Erase line">^U</button>
+            <button class="qk qk-wide" data-special="tab"    title="Tab">Tab</button>
+            <button class="qk qk-wide" data-special="escape" title="Escape">Esc</button>
+          </div>
+          <!-- Nav row -->
+          <div class="qa-row">
+            <span class="qa-label">nav</span>
+            <button class="qk qk-arrow" data-arrow="up">↑</button>
+            <button class="qk qk-arrow" data-arrow="down">↓</button>
+            <button class="qk qk-arrow" data-arrow="left">←</button>
+            <button class="qk qk-arrow" data-arrow="right">→</button>
+            <button class="qk qk-wide" data-special="home">Home</button>
+            <button class="qk qk-wide" data-special="end">End</button>
+            <button class="qk qk-wide" data-special="pageup">PgUp</button>
+            <button class="qk qk-wide" data-special="pagedown">PgDn</button>
+          </div>
+          <!-- Claude row -->
+          <div class="qa-row">
+            <span class="qa-label">claude</span>
+            <button class="qk qk-cmd" data-cmd="claude ">claude</button>
+            <button class="qk qk-cmd" data-cmd="/help\n">/help</button>
+            <button class="qk qk-cmd" data-cmd="/clear\n">/clear</button>
+            <button class="qk qk-cmd" data-cmd="/exit\n">/exit</button>
+            <button class="qk qk-cmd" data-cmd="/compact\n">/compact</button>
+            <button class="qk qk-cmd" data-cmd="/status\n">/status</button>
+            <button class="qk qk-cmd" data-cmd="/model\n">/model</button>
+            <button class="qk qk-cmd qk-shell" data-cmd="clear\n">clear</button>
+            <button class="qk qk-cmd qk-shell" data-cmd="ls -la\n">ls -la</button>
+            <button class="qk qk-cmd qk-shell" data-cmd="pwd\n">pwd</button>
+          </div>
+        </div>
+        <button id="qa-toggle" title="Toggle quick actions">
+          <svg viewBox="0 0 24 24" width="15" height="15"><rect x="2" y="4" width="20" height="16" rx="2"/><line x1="6" y1="8" x2="6.01" y2="8"/><line x1="10" y1="8" x2="18" y2="8"/><line x1="6" y1="12" x2="6.01" y2="12"/><line x1="10" y1="12" x2="18" y2="12"/></svg>
+        </button>
+      </div>
+
+    </div><!-- /workspace -->
+  </div><!-- /main -->
+
+  <!-- ══════════════ SETTINGS ══════════════ -->
+  <div id="settings-overlay" class="hidden">
+    <div id="settings-panel">
+      <div class="overlay-header">
+        <div class="overlay-title">
+          <svg viewBox="0 0 24 24" width="18" height="18"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <h2>Settings</h2>
+        </div>
+        <button class="icon-btn" id="btn-settings-close">
+          <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="overlay-body">
+
+        <div class="setting-group">
+          <div class="setting-group-title">Appearance</div>
+          <div class="setting-row">
+            <label for="set-theme">Theme</label>
+            <select id="set-theme">
+              <option value="dark">Dark</option>
+              <option value="light">Light</option>
+              <option value="tokyo-night">Tokyo Night</option>
+              <option value="dracula">Dracula</option>
+              <option value="monokai">Monokai</option>
+              <option value="nord">Nord</option>
+            </select>
+          </div>
+          <div class="setting-row">
+            <label for="set-font-size">Font Size</label>
+            <div class="range-row">
+              <input type="range" id="set-font-size" min="8" max="28" value="14" step="1">
+              <span id="font-size-val">14px</span>
+            </div>
+          </div>
+          <div class="setting-row">
+            <label for="set-font-family">Font Family</label>
+            <select id="set-font-family">
+              <option value="'Fira Code', 'Cascadia Code', monospace">Fira Code</option>
+              <option value="'JetBrains Mono', monospace">JetBrains Mono</option>
+              <option value="'Cascadia Code', monospace">Cascadia Code</option>
+              <option value="'Courier New', monospace">Courier New</option>
+              <option value="monospace">System Mono</option>
+            </select>
+          </div>
+          <div class="setting-row">
+            <label for="set-cursor">Cursor Style</label>
+            <select id="set-cursor">
+              <option value="block">Block</option>
+              <option value="underline">Underline</option>
+              <option value="bar">Bar</option>
+            </select>
+          </div>
+          <div class="setting-row">
+            <label for="set-cursor-blink">Cursor Blink</label>
+            <input type="checkbox" id="set-cursor-blink" checked>
+          </div>
+          <div class="setting-row">
+            <label for="set-line-height">Line Height</label>
+            <div class="range-row">
+              <input type="range" id="set-line-height" min="1.0" max="2.0" value="1.2" step="0.1">
+              <span id="line-height-val">1.2</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="setting-group">
+          <div class="setting-group-title">Terminal</div>
+          <div class="setting-row">
+            <label for="set-scrollback">Scrollback Lines</label>
+            <input type="number" id="set-scrollback" value="5000" min="100" max="100000" step="1000">
+          </div>
+          <div class="setting-row">
+            <label for="set-bell">Bell</label>
+            <input type="checkbox" id="set-bell">
+          </div>
+        </div>
+
+        <div class="setting-group">
+          <div class="setting-group-title">Mobile</div>
+          <div class="setting-row">
+            <label for="set-quick-actions">Show Quick Actions</label>
+            <input type="checkbox" id="set-quick-actions" checked>
+          </div>
+          <div class="setting-row">
+            <label for="set-swipe">Swipe Gesture to Sidebar</label>
+            <input type="checkbox" id="set-swipe" checked>
+          </div>
+          <div class="setting-row">
+            <label for="set-pinch-zoom">Pinch to Zoom Font</label>
+            <input type="checkbox" id="set-pinch-zoom" checked>
+          </div>
+        </div>
+
+        <div class="setting-group">
+          <div class="setting-group-title">Connection</div>
+          <div class="setting-row">
+            <label for="set-reconnect">Auto-reconnect</label>
+            <input type="checkbox" id="set-reconnect" checked>
+          </div>
+          <div class="setting-row">
+            <label for="set-reconnect-delay">Reconnect Delay (ms)</label>
+            <input type="number" id="set-reconnect-delay" value="3000" min="500" max="30000" step="500">
+          </div>
+        </div>
+
+        <div class="setting-group">
+          <div class="setting-group-title">Custom Shortcuts</div>
+          <div id="custom-shortcuts"></div>
+          <button class="full-btn mt-8" id="btn-add-shortcut">+ Add Shortcut</button>
+        </div>
+
+        <div class="setting-group">
+          <div class="setting-group-title">About</div>
+          <p class="about-text">Claude Code Web <strong>v1.0.0</strong><br>
+          Built with Node.js · node-pty · xterm.js v5<br>
+          Ultra-modern mobile-ready terminal interface</p>
+          <button class="full-btn danger" id="btn-clear-settings">Reset All Settings</button>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════ TOASTS ══════════════ -->
+  <div id="toasts"></div>
+
+</div><!-- /app -->
+<script type="module" src="app.js"></script>
+</body>
+</html>
